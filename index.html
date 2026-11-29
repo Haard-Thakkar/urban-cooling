@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urban Cooling AI | LST Optimizer</title>
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container-xl py-3 py-md-4">
+    <!-- Header + Tab Switcher -->
+    <header class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4 pb-3 border-bottom">
+      <div>
+        <h1 class="h4 fw-bold mb-1">AI Urban Heat Island Optimizer</h1>
+        <p class="text-secondary small mb-0">
+          SG Highway (Ahmedabad) • 250m × 250m Grid • Advection-Diffusion Model
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="nav-pill-group">
+          <button id="tabSimBtn" class="nav-pill-btn active" type="button">Main Simulator</button>
+          <button id="tabParamsBtn" class="nav-pill-btn" type="button">Physics & Parameters Lab</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: MAIN SIMULATOR & RESEARCH CITATIONS -->
+    <!-- ========================================== -->
+    <div id="tabSim">
+      <div class="row g-4 align-items-start">
+        <!-- Left Column: Controls -->
+        <div class="col-12 col-lg-4 order-2 order-lg-1">
+          <div class="glass-card p-3 p-md-4">
+            <div class="section-label">1. Urban Layout Brush</div>
+            <div class="d-flex flex-column gap-2 mb-3" id="toolList">
+              <button type="button" class="tool-chip active" data-tool="1">
+                <span><span class="swatch" style="background-color: #64748b;"></span>Building / Concrete</span>
+                <span class="mono small text-secondary" id="toolTemp1">55°C</span>
+              </button>
+              <button type="button" class="tool-chip" data-tool="3">
+                <span><span class="swatch" style="background-color: #0f172a;"></span>Bare Asphalt Road</span>
+                <span class="mono small text-secondary" id="toolTemp3">60°C</span>
+              </button>
+              <button type="button" class="tool-chip" data-tool="5">
+                <span><span class="swatch" style="background-color: #4d7c0f;"></span>Tree-Lined Road</span>
+                <span class="mono small text-secondary" id="toolTemp5">49°C</span>
+              </button>
+              <button type="button" class="tool-chip" data-tool="4">
+                <span><span class="swatch" style="background-color: #15803d;"></span>Existing Park</span>
+                <span class="mono small text-secondary" id="toolTemp4">38°C</span>
+              </button>
+              <button type="button" class="tool-chip" data-tool="0">
+                <span><span class="swatch" style="background-color: #e9d8a6;"></span>Plantable Soil</span>
+                <span class="mono small text-secondary" id="toolTemp0">45°C</span>
+              </button>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-secondary fw-medium">Brush Size</span>
+                <span class="mono fw-semibold" id="brushSizeLabel">3×3</span>
+              </div>
+              <input type="range" class="form-range" id="brushSizeInput" min="0" max="4" value="1" />
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <button type="button" class="btn-subtle w-100" id="resetPakwanBtn">Reset Map</button>
+              </div>
+              <div class="col-6">
+                <button type="button" class="btn-subtle w-100" id="clearSoilBtn">Clear to Soil</button>
+              </div>
+            </div>
+
+            <hr class="border-secondary-subtle my-3" />
+
+            <div class="section-label">2. AI Optimization</div>
+            <div class="mb-3">
+              <label for="maxTreesInput" class="form-label small text-secondary fw-medium">AI Tree Budget (Max Trees)</label>
+              <input type="number" class="form-control mono" id="maxTreesInput" min="1" max="100" value="20" />
+            </div>
+            <button type="button" class="btn-accent w-100 mb-3" id="runAiBtn">Run AI Thermodynamic Search</button>
+
+            <hr class="border-secondary-subtle my-3" />
+
+            <div class="section-label">3. Simulation Playback</div>
+            <div class="d-flex justify-content-between align-items-center small mb-1">
+              <span class="text-secondary fw-medium">AI Trees Deployed</span>
+              <span class="mono fw-bold" id="deployedLabel">0 / 0</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <button type="button" class="btn-subtle px-3" id="playPauseBtn" disabled>Play</button>
+              <input type="range" class="form-range mb-0" id="treeSlider" min="0" max="0" value="0" disabled />
+            </div>
+
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="overlaySwitch" checked />
+              <label class="form-check-label small text-secondary" for="overlaySwitch">
+                Show City Structure Overlay
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Viewport & Metrics -->
+        <div class="col-12 col-lg-8 order-1 order-lg-2">
+          <div class="glass-card p-3 p-md-4">
+            <div class="d-flex flex-wrap gap-2 mb-3 mono">
+              <span class="telemetry-pill" id="ribAmbient">Ambient: 45°C</span>
+              <span class="telemetry-pill text-danger fw-semibold" id="ribAsphalt">Asphalt: 60°C</span>
+              <span class="telemetry-pill text-primary" id="ribWind">Wind: (1.3, 0.5) m/s</span>
+              <span class="telemetry-pill" id="ribAlpha">α: 0.15</span>
+            </div>
+
+            <div class="row g-2 g-md-3 mb-4">
+              <div class="col-4">
+                <div class="metric-box">
+                  <div class="metric-title">Peak LST</div>
+                  <div class="metric-val mono text-danger" id="metricPeak">--°C</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="metric-box">
+                  <div class="metric-title">Avg Block LST</div>
+                  <div class="metric-val mono" id="metricAvg">--°C</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="metric-box">
+                  <div class="metric-title">Cooling Delta</div>
+                  <div class="metric-val mono text-success" id="metricDelta">0.00°C</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="canvas-frame">
+              <canvas id="simCanvas" width="500" height="500"></canvas>
+            </div>
+
+            <div class="mx-auto mt-3" style="max-width: 520px;">
+              <div class="colorbar-track mb-1"></div>
+              <div class="d-flex justify-content-between mono text-secondary" style="font-size: 0.75rem;">
+                <span id="legMin">32°C (Cool Canopy)</span>
+                <span id="legMid">45°C (Ambient)</span>
+                <span id="legMax">60°C (Bare Asphalt)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scientific Verification & Research Citations -->
+      <section class="glass-card p-3 p-md-4 mt-4">
+        <div class="section-label">Scientific Verification & Primary Data Sources</div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 col-lg-3">
+            <a class="ref-card" href="https://bhuvan.nrsc.gov.in/" target="_blank" rel="noopener noreferrer">
+              <div class="fw-semibold small mb-1 text-primary">ISRO Bhuvan Geoportal (NRSC) ↗</div>
+              <div class="text-secondary" style="font-size: 0.78rem;">
+                Official Indian Earth Observation portal for Urban LULC & thermal satellite mapping.
+              </div>
+            </a>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <a class="ref-card" href="https://doi.org/10.1088/2515-7620/ab121d" target="_blank" rel="noopener noreferrer">
+              <div class="fw-semibold small mb-1 text-primary">IIT Gandhinagar (V. Mishra et al.) ↗</div>
+              <div class="text-secondary" style="font-size: 0.78rem;">
+                Peer-reviewed study on Indian Surface Urban Heat Island (SUHI) intensity during heatwaves.
+              </div>
+            </a>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <a class="ref-card" href="https://essopenarchive.org/doi/pdf/10.22541/essoar.174708024.46602429" target="_blank" rel="noopener noreferrer">
+              <div class="fw-semibold small mb-1 text-primary">IIT Gandhinagar Thermal Study ↗</div>
+              <div class="text-secondary" style="font-size: 0.78rem;">
+                Dept. of Civil Engineering (2025) case study on urban morphology, shade & thermal comfort.
+              </div>
+            </a>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <a class="ref-card" href="https://ecostress.jpl.nasa.gov/news/indian-heat-wave" target="_blank" rel="noopener noreferrer">
+              <div class="fw-semibold small mb-1 text-primary">NASA ECOSTRESS (JPL) ↗</div>
+              <div class="text-secondary" style="font-size: 0.78rem;">
+                High-resolution ISS thermal radiometer data documenting Indian urban heat islands.
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: PHYSICS & PARAMETERS LAB DASHBOARD  -->
+    <!-- ========================================== -->
+    <div id="tabParams" class="d-none">
+      <div class="row g-4">
+        <div class="col-12 col-lg-6">
+          <div class="glass-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="section-label mb-0">Advection & Wind Vector Field</div>
+              <span id="cflBadge" class="badge text-bg-success mono">CFL: 0.24 (Stable)</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-4 p-3 rounded-3 mb-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+              <svg width="72" height="72" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="34" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+                <text x="40" y="14" text-anchor="middle" font-size="9" fill="#64748b" font-weight="700">N</text>
+                <text x="40" y="72" text-anchor="middle" font-size="9" fill="#64748b" font-weight="700">S</text>
+                <text x="70" y="43" text-anchor="middle" font-size="9" fill="#64748b" font-weight="700">E</text>
+                <text x="10" y="43" text-anchor="middle" font-size="9" fill="#64748b" font-weight="700">W</text>
+                <g id="windArrowGroup" transform="rotate(-21, 40, 40)">
+                  <line x1="20" y1="40" x2="58" y2="40" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round" />
+                  <polygon points="62,40 52,34 52,46" fill="#0d9488" />
+                </g>
+              </svg>
+              <div>
+                <div class="small text-secondary fw-medium">Resultant Wind Speed</div>
+                <div class="h4 mono fw-bold mb-0" id="windMagLabel">1.39 m/s</div>
+                <div class="small text-secondary" id="windVecLabel">Vector: (1.3 E, 0.5 N)</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Wind X (West → East)</span>
+                <span class="mono fw-semibold" id="valWindX">1.3 m/s</span>
+              </div>
+              <input type="range" class="form-range" id="pWindX" min="-2.5" max="2.5" step="0.1" value="1.3" />
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Wind Y (South → North)</span>
+                <span class="mono fw-semibold" id="valWindY">0.5 m/s</span>
+              </div>
+              <input type="range" class="form-range" id="pWindY" min="-2.5" max="2.5" step="0.1" value="0.5" />
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Thermal Diffusion Coefficient (α)</span>
+                <span class="mono fw-semibold" id="valAlpha">0.15</span>
+              </div>
+              <input type="range" class="form-range" id="pAlpha" min="0.02" max="0.40" step="0.01" value="0.15" />
+            </div>
+
+            <div class="mb-0">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Solver Time Steps (Iterations)</span>
+                <span class="mono fw-semibold" id="valIter">200</span>
+              </div>
+              <input type="range" class="form-range" id="pIter" min="50" max="400" step="25" value="200" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <div class="glass-card p-3 p-md-4 h-100">
+            <div class="section-label">Surface Heat Retention & Evapotranspiration</div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Ambient Baseline LST (Dry Soil)</span>
+                <span class="mono fw-semibold" id="valAmbient">45°C</span>
+              </div>
+              <input type="range" class="form-range" id="pAmbient" min="25" max="50" step="0.5" value="45" />
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Bare Asphalt Heat Gain (+ΔT)</span>
+                <span class="mono fw-semibold text-danger" id="valRoadHeat">+15°C (60.0°C)</span>
+              </div>
+              <input type="range" class="form-range" id="pRoadHeat" min="5" max="22" step="0.5" value="15" />
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Concrete Building Heat Gain (+ΔT)</span>
+                <span class="mono fw-semibold" id="valBldgHeat">+10°C (55.0°C)</span>
+              </div>
+              <input type="range" class="form-range" id="pBldgHeat" min="2" max="18" step="0.5" value="10" />
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>AI Canopy Evapotranspiration Cooling (−ΔT)</span>
+                <span class="mono fw-semibold text-success" id="valTreeCool">-13°C (32.0°C)</span>
+              </div>
+              <input type="range" class="form-range" id="pTreeCool" min="4" max="20" step="0.5" value="13" />
+            </div>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>Existing Park Cooling (−ΔT)</span>
+                <span class="mono fw-semibold text-success" id="valParkCool">-7°C (38.0°C)</span>
+              </div>
+              <input type="range" class="form-range" id="pParkCool" min="2" max="15" step="0.5" value="7" />
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn-subtle flex-grow-1" id="resetParamsBtn">Reset Ahmedabad Defaults</button>
+              <button type="button" class="btn-accent flex-grow-1" id="applyParamsBtn">Apply & Run AI Search →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pure Vanilla JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
