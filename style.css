@@ -70,6 +70,34 @@ body {
   white-space: nowrap;
 }
 
+.mode-pill-btn {
+  background: #f1f5f9;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mode-pill-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: var(--text-main);
+}
+
+.mode-pill-btn.active {
+  background: #f0fdfa;
+  border-color: var(--accent);
+  color: #115e59;
+}
+
+.mode-pill-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
 .tool-chip {
   display: flex;
   align-items: center;
@@ -103,7 +131,7 @@ body {
   border-radius: 3px;
   display: inline-block;
   margin-right: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.2);
 }
 
 .btn-accent {
@@ -156,6 +184,42 @@ body {
   font-size: 1.35rem;
   font-weight: 700;
   margin-top: 2px;
+}
+
+.inspector-bar {
+  background: #f1f5f9;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.76rem;
+  color: #334155;
+  text-align: center;
+  min-height: 2.2rem;
+}
+
+.species-card {
+  background: #f8fafc;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  height: 100%;
+  transition: all 0.15s ease;
+}
+
+.species-card.selectable {
+  cursor: pointer;
+}
+
+.species-card.selectable:hover {
+  background: #ffffff;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+}
+
+.species-card.active {
+  background: #f0fdfa;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.14);
 }
 
 .canvas-frame {
