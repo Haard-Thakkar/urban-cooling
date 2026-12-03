@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Urban Cooling AI | LST Optimizer</title>
+  <title>Urban Cooling AI | Pakwan Junction LST Optimizer</title>
 
   <!-- Bootstrap 5.3 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
@@ -19,14 +19,14 @@
       <div>
         <h1 class="h4 fw-bold mb-1">AI Urban Heat Island Optimizer</h1>
         <p class="text-secondary small mb-0">
-          SG Highway (Ahmedabad) • 250m × 250m Grid • Advection-Diffusion Model
+          Pakwan Junction, SG Highway (Ahmedabad) • 250m × 250m Grid • Species-Aware Advection-Diffusion
         </p>
       </div>
 
       <div class="d-flex flex-wrap align-items-center gap-3">
         <div class="nav-pill-group">
           <button id="tabSimBtn" class="nav-pill-btn active" type="button">Main Simulator</button>
-          <button id="tabParamsBtn" class="nav-pill-btn" type="button">Physics & Parameters Lab</button>
+          <button id="tabParamsBtn" class="nav-pill-btn" type="button">Physics &amp; Parameters Lab</button>
         </div>
       </div>
     </header>
@@ -73,7 +73,7 @@
 
             <div class="row g-2 mb-3">
               <div class="col-6">
-                <button type="button" class="btn-subtle w-100" id="resetPakwanBtn">Reset Map</button>
+                <button type="button" class="btn-subtle w-100" id="resetPakwanBtn">Reset Layout</button>
               </div>
               <div class="col-6">
                 <button type="button" class="btn-subtle w-100" id="clearSoilBtn">Clear to Soil</button>
@@ -82,12 +82,13 @@
 
             <hr class="border-secondary-subtle my-3" />
 
-            <div class="section-label">2. AI Optimization</div>
+            <div class="section-label">2. AI Species &amp; Root Optimization</div>
             <div class="mb-3">
               <label for="maxTreesInput" class="form-label small text-secondary fw-medium">AI Tree Budget (Max Trees)</label>
-              <input type="number" class="form-control mono" id="maxTreesInput" min="1" max="100" value="20" />
+              <input type="number" class="form-control mono" id="maxTreesInput" min="1" max="100" value="25" />
             </div>
-            <button type="button" class="btn-accent w-100 mb-3" id="runAiBtn">Run AI Thermodynamic Search</button>
+
+            <button type="button" class="btn-accent w-100 mb-3" id="runAiBtn">Run AI Species &amp; Heat Search</button>
 
             <hr class="border-secondary-subtle my-3" />
 
@@ -110,7 +111,7 @@
           </div>
         </div>
 
-        <!-- Right Column: Viewport & Metrics -->
+        <!-- Right Column: Viewport, Metrics & Species Prescription -->
         <div class="col-12 col-lg-8 order-1 order-lg-2">
           <div class="glass-card p-3 p-md-4">
             <div class="d-flex flex-wrap gap-2 mb-3 mono">
@@ -120,7 +121,7 @@
               <span class="telemetry-pill" id="ribAlpha">α: 0.15</span>
             </div>
 
-            <div class="row g-2 g-md-3 mb-4">
+            <div class="row g-2 g-md-3 mb-3">
               <div class="col-4">
                 <div class="metric-box">
                   <div class="metric-title">Peak LST</div>
@@ -141,6 +142,11 @@
               </div>
             </div>
 
+            <!-- Live Cell Inspector Bar -->
+            <div class="inspector-bar mono mb-3" id="cellInspector">
+              Hover or tap any grid cell to inspect root clearance &amp; recommended species
+            </div>
+
             <div class="canvas-frame">
               <canvas id="simCanvas" width="500" height="500"></canvas>
             </div>
@@ -148,24 +154,127 @@
             <div class="mx-auto mt-3" style="max-width: 520px;">
               <div class="colorbar-track mb-1"></div>
               <div class="d-flex justify-content-between mono text-secondary" style="font-size: 0.75rem;">
-                <span id="legMin">32°C (Cool Canopy)</span>
+                <span id="legMin">30°C (Peepal Canopy)</span>
                 <span id="legMid">45°C (Ambient)</span>
                 <span id="legMax">60°C (Bare Asphalt)</span>
+              </div>
+            </div>
+
+            <!-- AI Species Prescription Breakdown + Interactive Override -->
+            <div class="mt-4 pt-3 border-top">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                <div class="section-label mb-0">AI Root-Constrained Climax Species Prescription</div>
+                <button type="button" class="mode-pill-btn active mono" id="autoSpeciesBtn" disabled>
+                  Auto (Recommended)
+                </button>
+              </div>
+              <p class="text-secondary mb-2" id="speciesHelperText" style="font-size: 0.75rem;">
+                Run AI search to view root-constrained recommendations, or click a species below to test clearing +5–10m surrounding space for uniform planting.
+              </p>
+
+              <div class="row g-2" id="speciesCards">
+                <div class="col-12 col-md-4">
+                  <div class="species-card" id="cardAshoka" data-species="ashoka" role="button" tabindex="0">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-semibold small"><span class="swatch" style="background-color: #2dd4bf;"></span>False Ashoka</span>
+                      <span class="badge text-bg-light border mono" id="countAshoka">0</span>
+                    </div>
+                    <div class="text-secondary" style="font-size: 0.74rem;">
+                      <strong>Medians / Tight (&le;5m):</strong> Columnar crown, non-invasive roots • <span class="mono" id="coolAshoka">-8.0°C</span> • 4–5 yrs
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <div class="species-card" id="cardNeem" data-species="neem" role="button" tabindex="0">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-semibold small"><span class="swatch" style="background-color: #4ade80;"></span>Neem / Karanj</span>
+                      <span class="badge text-bg-light border mono" id="countNeem">0</span>
+                    </div>
+                    <div class="text-secondary" style="font-size: 0.74rem;">
+                      <strong>Buffers (10–15m):</strong> Deep taproot, dust &amp; heat hardy • <span class="mono" id="coolNeem">-13.0°C</span> • 6–8 yrs
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <div class="species-card" id="cardPeepal" data-species="peepal" role="button" tabindex="0">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-semibold small"><span class="swatch" style="background-color: #a3e635;"></span>Peepal / Banyan</span>
+                      <span class="badge text-bg-light border mono" id="countPeepal">0</span>
+                    </div>
+                    <div class="text-secondary" style="font-size: 0.74rem;">
+                      <strong>Open Soil (&ge;20m):</strong> Wide lateral roots, max shade • <span class="mono" id="coolPeepal">-15.5°C</span> • 10–12 yrs
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Rapid-Impact Pioneer Species (6–12 Months from 2-ft Sapling) -->
+      <section class="glass-card p-3 p-md-4 mt-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="section-label mb-0">Fast-Track Pioneer Species (6–12 Months Impact from 2-ft Sapling)</div>
+          <span class="telemetry-pill mono">Short-Term UHI Mitigation Layer</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="species-card">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold small"><span class="swatch" style="background-color: #10b981;"></span>Bakain (Melia)</span>
+                <span class="badge text-bg-light border mono">-10°C</span>
+              </div>
+              <div class="text-secondary" style="font-size: 0.76rem;">
+                <strong>8–10 ft in 9–12 mo:</strong> Fast-growing Neem relative; rapid umbrella canopy for 10m+ road buffers.
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="species-card">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold small"><span class="swatch" style="background-color: #34d399;"></span>Moringa (Drumstick)</span>
+                <span class="badge text-bg-light border mono">-9°C</span>
+              </div>
+              <div class="text-secondary" style="font-size: 0.76rem;">
+                <strong>8–12 ft in 6–9 mo:</strong> Explosive dry-heat growth, high evapotranspiration, curb-safe taproot.
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="species-card">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold small"><span class="swatch" style="background-color: #0d9488;"></span>Clumping Bamboo</span>
+                <span class="badge text-bg-light border mono">-10°C</span>
+              </div>
+              <div class="text-secondary" style="font-size: 0.76rem;">
+                <strong>10–14 ft in 8–12 mo:</strong> Non-invasive clump roots fit narrow 2m medians; dense vertical wind-cooler.
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="species-card">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-semibold small"><span class="swatch" style="background-color: #84cc16;"></span>Tecoma / Oleander</span>
+                <span class="badge text-bg-light border mono">-7°C</span>
+              </div>
+              <div class="text-secondary" style="font-size: 0.76rem;">
+                <strong>6–8 ft in 6–8 mo:</strong> Dense low-altitude foliage blocks direct sunlight on bare asphalt &amp; traps dust.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Scientific Verification & Research Citations -->
       <section class="glass-card p-3 p-md-4 mt-4">
-        <div class="section-label">Scientific Verification & Primary Data Sources</div>
+        <div class="section-label">Scientific Verification &amp; Primary Data Sources</div>
         <div class="row g-3">
           <div class="col-12 col-md-6 col-lg-3">
             <a class="ref-card" href="https://bhuvan.nrsc.gov.in/" target="_blank" rel="noopener noreferrer">
               <div class="fw-semibold small mb-1 text-primary">ISRO Bhuvan Geoportal (NRSC) ↗</div>
               <div class="text-secondary" style="font-size: 0.78rem;">
-                Official Indian Earth Observation portal for Urban LULC & thermal satellite mapping.
+                Official Indian Earth Observation portal for Urban LULC &amp; thermal satellite mapping.
               </div>
             </a>
           </div>
@@ -181,7 +290,7 @@
             <a class="ref-card" href="https://essopenarchive.org/doi/pdf/10.22541/essoar.174708024.46602429" target="_blank" rel="noopener noreferrer">
               <div class="fw-semibold small mb-1 text-primary">IIT Gandhinagar Thermal Study ↗</div>
               <div class="text-secondary" style="font-size: 0.78rem;">
-                Dept. of Civil Engineering (2025) case study on urban morphology, shade & thermal comfort.
+                Dept. of Civil Engineering (2025) case study on urban morphology, shade &amp; thermal comfort.
               </div>
             </a>
           </div>
@@ -205,7 +314,7 @@
         <div class="col-12 col-lg-6">
           <div class="glass-card p-3 p-md-4 h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <div class="section-label mb-0">Advection & Wind Vector Field</div>
+              <div class="section-label mb-0">Advection &amp; Wind Vector Field</div>
               <span id="cflBadge" class="badge text-bg-success mono">CFL: 0.24 (Stable)</span>
             </div>
 
@@ -257,14 +366,14 @@
                 <span>Solver Time Steps (Iterations)</span>
                 <span class="mono fw-semibold" id="valIter">200</span>
               </div>
-              <input type="range" class="form-range" id="pIter" min="50" max="500" step="25" value="200" />
+              <input type="range" class="form-range" id="pIter" min="50" max="400" step="25" value="200" />
             </div>
           </div>
         </div>
 
         <div class="col-12 col-lg-6">
           <div class="glass-card p-3 p-md-4 h-100">
-            <div class="section-label">Surface Heat Retention & Evapotranspiration</div>
+            <div class="section-label">Surface Heat Retention &amp; Evapotranspiration</div>
 
             <div class="mb-3">
               <div class="d-flex justify-content-between small mb-1">
@@ -292,7 +401,7 @@
 
             <div class="mb-3">
               <div class="d-flex justify-content-between small mb-1">
-                <span>AI Canopy Evapotranspiration Cooling (−ΔT)</span>
+                <span>Reference Broad-Canopy Cooling (Neem Baseline −ΔT)</span>
                 <span class="mono fw-semibold text-success" id="valTreeCool">-13°C (32.0°C)</span>
               </div>
               <input type="range" class="form-range" id="pTreeCool" min="4" max="20" step="0.5" value="13" />
@@ -308,7 +417,7 @@
 
             <div class="d-flex gap-2">
               <button type="button" class="btn-subtle flex-grow-1" id="resetParamsBtn">Reset Ahmedabad Defaults</button>
-              <button type="button" class="btn-accent flex-grow-1" id="applyParamsBtn">Apply & Run AI Search →</button>
+              <button type="button" class="btn-accent flex-grow-1" id="applyParamsBtn">Apply &amp; Run AI Search →</button>
             </div>
           </div>
         </div>
